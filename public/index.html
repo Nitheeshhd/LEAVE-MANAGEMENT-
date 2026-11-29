@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LeavePulse — Leave Approval &amp; Analytics Dashboard</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <!-- AUTHENTICATION VIEW -->
+  <section id="auth-view" class="auth-shell">
+    <div class="auth-hero">
+      <div class="brand-mark">
+        <span class="brand-icon">LP</span>
+        <div>
+          <h1>LeavePulse</h1>
+          <p>Leave Approval &amp; Workforce Analytics</p>
+        </div>
+      </div>
+
+      <div class="hero-copy">
+        <span class="lime-pill">Dual-Verified Approval Engine</span>
+        <h2>Intelligent leave analytics with automatic mail routing.</h2>
+        <p>
+          Employees and HR submit leave requests with specific reasons and dates.
+          Emails are automatically composed and routed to registered HR and Manager addresses.
+          Requests are approved only after both HR and Manager confirm—or rejected immediately if either declines or ignores.
+        </p>
+      </div>
+
+      <div class="hero-steps">
+        <div class="hero-step">
+          <span class="step-num">1</span>
+          <div>
+            <strong>Role-Based Sign Up</strong>
+            <span>Register as Employee, HR, or Manager with department &amp; work email.</span>
+          </div>
+        </div>
+        <div class="hero-step">
+          <span class="step-num">2</span>
+          <div>
+            <strong>Auto-Composed Mail Routing</strong>
+            <span>Applying for leave automatically writes &amp; sends mail to HR, Manager &amp; Applicant.</span>
+          </div>
+        </div>
+        <div class="hero-step">
+          <span class="step-num">3</span>
+          <div>
+            <strong>Dual Confirmation &amp; Alerts</strong>
+            <span>Both confirm → Approved notice. Any rejection or ignore → Rejected notice.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="auth-card">
+      <div class="auth-tabs" role="tablist">
+        <button id="tab-signup" class="auth-tab active" data-auth-tab="signup" type="button">Sign Up</button>
+        <button id="tab-login" class="auth-tab" data-auth-tab="login" type="button">Log In</button>
+      </div>
+
+      <div id="auth-error" class="alert alert-danger hidden"></div>
+
+      <!-- SIGN UP FORM -->
+      <form id="signup-form" class="auth-form">
+        <div class="form-group">
+          <label>Select Your Role</label>
+          <div class="role-selector" id="signup-role-selector">
+            <label class="role-option active">
+              <input type="radio" name="role" value="employee" checked />
+              <span class="role-title">Employee</span>
+              <span class="role-desc">Apply &amp; track leaves</span>
+            </label>
+            <label class="role-option">
+              <input type="radio" name="role" value="hr" />
+              <span class="role-title">HR</span>
+              <span class="role-desc">Team &amp; own leaves</span>
+            </label>
+            <label class="role-option">
+              <input type="radio" name="role" value="manager" />
+              <span class="role-title">Manager</span>
+              <span class="role-desc">All HR &amp; Employee</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="signup-company">Company / Organization Name <span class="label-hint">(Creates or joins an isolated company workspace)</span></label>
+          <input id="signup-company" name="companyName" type="text" placeholder="e.g. Acme Corp (or Demo Tech Corp)" required />
+        </div>
+
+        <div class="form-row-2" id="signup-name-dept-row">
+          <div class="form-group">
+            <label for="signup-name">Full Name</label>
+            <input id="signup-name" name="name" type="text" placeholder="e.g. Kavya Nair" required />
+          </div>
+          <div class="form-group" id="signup-department-group">
+            <label for="signup-department">Department</label>
+            <select id="signup-department" name="department" required>
+              <option value="Engineering">Engineering</option>
+              <option value="Operations">Operations</option>
+              <option value="Design">Design</option>
+              <option value="Product">Product</option>
+              <option value="Marketing">Marketing</option>
+              <option value="Sales">Sales</option>
+              <option value="Finance">Finance</option>
+              <option value="Human Resources">Human Resources</option>
+              <option value="Executive">Executive</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="signup-email">Work Email <span class="label-hint">(Used for login &amp; auto leave mails)</span></label>
+          <input id="signup-email" name="email" type="email" placeholder="kavya@company.com" required />
+        </div>
+
+        <div class="form-group">
+          <label for="signup-password">Password</label>
+          <input id="signup-password" name="password" type="password" minlength="6" placeholder="Minimum 6 characters" required />
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block">Create Account &amp; Enter Dashboard ↗</button>
+      </form>
+
+      <!-- LOGIN FORM -->
+      <form id="login-form" class="auth-form hidden">
+        <div class="form-group">
+          <label for="login-email">Email Address</label>
+          <input id="login-email" name="email" type="email" placeholder="you@company.com" required />
+        </div>
+        <div class="form-group">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+            <label for="login-password" style="margin-bottom:0">Password</label>
+            <button type="button" class="btn-link" id="open-forgot-btn">Forgot password?</button>
+          </div>
+          <input id="login-password" name="password" type="password" placeholder="Enter your password" required />
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Log In to Dashboard ↗</button>
+
+        <div class="demo-box">
+          <div class="demo-box-title">Quick Demo Login (Password: <code>Password@123</code>)</div>
+          <div class="demo-pills">
+            <button type="button" class="demo-pill" data-demo-email="arjun.emp@company.com">
+              <strong>Employee</strong><span>Arjun (Eng)</span>
+            </button>
+            <button type="button" class="demo-pill" data-demo-email="priya.hr@company.com">
+              <strong>HR</strong><span>Priya (Eng)</span>
+            </button>
+            <button type="button" class="demo-pill" data-demo-email="vikram.manager@company.com">
+              <strong>Manager</strong><span>Vikram (All)</span>
+            </button>
+          </div>
+        </div>
+      </form>
+
+      <!-- FORGOT / RESET PASSWORD FORM -->
+      <form id="forgot-password-form" class="auth-form hidden">
+        <div id="forgot-alert" class="alert hidden"></div>
+        <div class="form-group">
+          <label for="forgot-email">Account Work Email</label>
+          <input id="forgot-email" name="email" type="email" placeholder="you@company.com" required />
+        </div>
+        <div id="forgot-step-code" class="hidden">
+          <div class="form-row-2">
+            <div class="form-group">
+              <label for="reset-code">6-Digit Email Code</label>
+              <input id="reset-code" name="code" type="text" placeholder="123456" />
+            </div>
+            <div class="form-group">
+              <label for="reset-new-password">New Password</label>
+              <input id="reset-new-password" name="newPassword" type="password" minlength="6" placeholder="Min 6 chars" />
+            </div>
+          </div>
+        </div>
+        <div class="action-group" style="justify-content:space-between;margin-top:6px">
+          <button type="button" class="btn btn-outline btn-sm" id="back-to-login-btn">← Back to Log In</button>
+          <button type="button" class="btn btn-outline btn-sm" id="send-reset-code-btn">Send Reset Code</button>
+          <button type="submit" class="btn btn-primary btn-sm hidden" id="confirm-reset-btn">Update Password ↗</button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <!-- MAIN APPLICATION DASHBOARD (OBSIDIAN + ELECTRIC LIME BENTO) -->
+  <section id="app-view" class="app-shell hidden">
+    <!-- Left Compact Icon Rail (matching Design #2) -->
+    <aside class="icon-rail">
+      <div class="rail-top">
+        <div class="brand-icon small" title="LeavePulse">LP</div>
+        <nav class="rail-nav" id="sidebar-nav" aria-label="Primary Navigation">
+          <button class="rail-btn active" data-nav="overview" type="button" title="Analytics Overview">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="3" width="7" height="7" rx="1.5"/>
+              <rect x="14" y="3" width="7" height="7" rx="1.5"/>
+              <rect x="3" y="14" width="7" height="7" rx="1.5"/>
+              <rect x="14" y="14" width="7" height="7" rx="1.5"/>
+            </svg>
+            <span class="rail-label">Overview</span>
+          </button>
+
+          <button class="rail-btn" data-nav="requests" type="button" title="Leave Requests & Approvals">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M9 11l3 3L22 4"/>
+              <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+            </svg>
+            <span class="rail-label">Requests</span>
+            <span id="nav-pending-badge" class="rail-badge hidden">0</span>
+          </button>
+
+          <button class="rail-btn" data-nav="calendar" type="button" title="Team Leave & Holiday Calendar">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="4" width="18" height="18" rx="2"/>
+              <line x1="16" y1="2" x2="16" y2="6"/>
+              <line x1="8" y1="2" x2="8" y2="6"/>
+              <line x1="3" y1="10" x2="21" y2="10"/>
+            </svg>
+            <span class="rail-label">Calendar</span>
+          </button>
+
+          <button id="nav-own-leaves" class="rail-btn hidden" data-nav="own" type="button" title="My Own Leaves">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+              <circle cx="12" cy="7" r="4"/>
+            </svg>
+            <span class="rail-label">My Leaves</span>
+          </button>
+
+          <button class="rail-btn" data-nav="emails" type="button" title="Auto Email Outbox">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="2" y="4" width="20" height="16" rx="2"/>
+              <path d="m22 7-10 6L2 7"/>
+            </svg>
+            <span class="rail-label">Outbox</span>
+            <span id="nav-email-badge" class="rail-badge neutral">0</span>
+          </button>
+
+          <button id="nav-directory" class="rail-btn hidden" data-nav="directory" type="button" title="Team Members & Leave Balances">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+              <circle cx="9" cy="7" r="4"/>
+              <path d="M22 21v-2a4 4 0 0 0-3-3.87"/>
+              <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+            </svg>
+            <span class="rail-label">Team</span>
+            <span id="nav-team-badge" class="rail-badge neutral">0</span>
+          </button>
+
+          <button id="nav-company" class="rail-btn hidden" data-nav="company" type="button" title="Payroll, Holidays, Audit & Exports">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <ellipse cx="12" cy="5" rx="9" ry="3"/>
+              <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/>
+              <path d="M3 12c0 1.66 4 3 9 3s9-1.34 9-3"/>
+            </svg>
+            <span class="rail-label">Payroll</span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="rail-bottom">
+        <button id="logout-btn" class="rail-btn" type="button" title="Log Out">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+            <polyline points="16 17 21 12 16 7"/>
+            <line x1="21" y1="12" x2="9" y2="12"/>
+          </svg>
+          <span class="rail-label">Log Out</span>
+        </button>
+      </div>
+    </aside>
+
+    <div class="main-area">
+      <!-- Top Header matching Design #2 + pill switcher from Design #1 -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <h2 id="page-title">Overview</h2>
+          <p id="page-subtitle" class="subtitle">Loading dashboard...</p>
+        </div>
+
+        <div class="topbar-pill-nav" id="topbar-pill-nav">
+          <button class="pill-nav-btn active" data-nav-pill="overview" type="button">Overview</button>
+          <button class="pill-nav-btn" data-nav-pill="requests" type="button">Leave Requests</button>
+          <button class="pill-nav-btn" data-nav-pill="calendar" type="button">Calendar</button>
+          <button class="pill-nav-btn hidden" id="pill-own-leaves" data-nav-pill="own" type="button">My Leaves</button>
+          <button class="pill-nav-btn" data-nav-pill="emails" type="button">Email Outbox</button>
+          <button class="pill-nav-btn hidden" id="pill-directory" data-nav-pill="directory" type="button">Team Members</button>
+          <button class="pill-nav-btn hidden" id="pill-company" data-nav-pill="company" type="button">Payroll &amp; Holidays</button>
+        </div>
+
+        <div class="topbar-actions">
+          <span id="hr-dept-badge" class="lime-tag hidden">Dept: Engineering</span>
+
+          <button id="send-reminders-btn" class="btn btn-outline btn-sm hidden" type="button" title="Send reminder emails to pending approvers">
+            Send Reminders
+          </button>
+
+          <button id="check-ignored-btn" class="btn btn-outline btn-sm hidden" type="button" title="Reject pending requests whose start date passed without approval">
+            Check Ignored
+          </button>
+
+          <button id="mail-connect-btn" class="btn btn-outline btn-sm" type="button" title="Configure Gmail / Outlook / SMTP / Ethereal mail delivery">
+            <span class="mail-status-dot" id="mail-status-dot"></span>
+            <span id="mail-connect-label">Connect Mail</span>
+          </button>
+
+          <button id="apply-leave-btn" class="btn btn-primary btn-sm hidden" type="button">
+            + Apply Leave
+          </button>
+
+          <button id="notif-toggle-btn" class="icon-btn" type="button" aria-label="Notifications" title="Website Notifications">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/>
+              <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+            </svg>
+            <span id="notif-badge" class="notif-badge hidden">0</span>
+          </button>
+
+          <div class="user-chip" id="user-chip">
+            <span class="user-avatar" id="user-avatar">U</span>
+            <div class="user-chip-info">
+              <span class="user-name" id="sidebar-user-name">User</span>
+              <span class="user-role-dept" id="sidebar-user-role">ROLE • Dept</span>
+              <span class="user-email hidden" id="sidebar-user-email">email@company.com</span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- DYNAMIC CONTENT PANELS -->
+      <main class="content-body">
+        <!-- OVERVIEW TAB (BENTO ANALYTICS GRID) -->
+        <div id="panel-overview" class="tab-panel">
+          <!-- Row 1: 4 KPI Bento Cards -->
+          <div id="kpi-grid" class="kpi-grid"></div>
+
+          <!-- Row 2: 3-Column Bento Grid (Signal Ledger | Monthly Activity Bar Chart | Status Donut Ring) -->
+          <div class="bento-row-2">
+            <div class="bento-card ledger-card">
+              <div class="card-header">
+                <div>
+                  <h3>Approval Ledger</h3>
+                  <span class="card-meta" id="ledger-subtitle">Live confirmation telemetry</span>
+                </div>
+                <button type="button" class="mini-plus-btn" id="ledger-quick-btn" title="View Leave Requests">+</button>
+              </div>
+              <div id="signal-ledger" class="signal-ledger"></div>
+            </div>
+
+            <div class="bento-card chart-card">
+              <div class="card-header">
+                <div class="chart-headline">
+                  <span class="big-stat" id="monthly-total-stat">0</span>
+                  <span class="delta-pill positive" id="monthly-rate-pill">0% approval</span>
+                </div>
+                <div class="mini-seg-tabs" id="monthly-metric-tabs">
+                  <button type="button" class="mini-seg active" data-metric="requests">Requests</button>
+                  <button type="button" class="mini-seg" data-metric="days">Days</button>
+                </div>
+              </div>
+              <div id="chart-monthly" class="chart-body"></div>
+            </div>
+
+            <div class="bento-card chart-card">
+              <div class="card-header">
+                <h3>Leave Status</h3>
+                <span class="lime-tag" id="chart-status-meta">Live Mix</span>
+              </div>
+              <div id="chart-status" class="chart-body"></div>
+            </div>
+          </div>
+
+          <!-- Row 3: 3-Column Bento Grid (Electric Lime Insights Hero | Reason & Dept Matrix | Quick Routing & Recent Activity) -->
+          <div class="bento-row-3">
+            <div id="insights-hero-card" class="insights-hero"></div>
+
+            <div class="bento-card chart-card">
+              <div class="card-header">
+                <div>
+                  <h3 id="reason-title">Leaves by Specific Reason</h3>
+                  <span class="card-meta">Frequency &amp; days across categories</span>
+                </div>
+              </div>
+              <div id="chart-reason" class="chart-body"></div>
+            </div>
+
+            <div class="bento-card chart-card" id="card-breakdown">
+              <div class="card-header">
+                <div>
+                  <h3 id="breakdown-title">Department Breakdown</h3>
+                  <span class="card-meta" id="breakdown-meta">Team analytics</span>
+                </div>
+                <button type="button" class="circle-arrow-btn" id="view-all-requests-btn" title="View All Requests">↗</button>
+              </div>
+              <div id="chart-breakdown" class="chart-body"></div>
+            </div>
+          </div>
+
+          <!-- Row 4: Recent Leave Requests & Role Banner -->
+          <div id="role-banner" class="role-banner"></div>
+
+          <div class="bento-card">
+            <div class="card-header">
+              <div>
+                <h3 id="recent-title">Recent Leave Activity</h3>
+                <span class="card-meta">Dual-approval pipeline (HR → Manager)</span>
+              </div>
+              <button class="btn btn-outline btn-sm" id="recent-view-all-btn" type="button">Open Full Queue ↗</button>
+            </div>
+            <div id="recent-leaves-list" class="leave-list"></div>
+          </div>
+        </div>
+
+        <!-- LEAVE REQUESTS TAB -->
+        <div id="panel-requests" class="tab-panel hidden">
+          <div class="filter-bar bento-card">
+            <div class="filter-pills" id="status-filters">
+              <button class="filter-pill active" data-status="all" type="button">All</button>
+              <button class="filter-pill" data-status="pending" type="button">Pending</button>
+              <button class="filter-pill" data-status="approved" type="button">Approved</button>
+              <button class="filter-pill" data-status="rejected" type="button">Rejected / Ignored</button>
+              <button class="filter-pill" data-status="cancelled" type="button">Withdrawn</button>
+            </div>
+            <div class="filter-search">
+              <input id="leave-search" type="search" placeholder="Search by name, department, or reason..." />
+            </div>
+          </div>
+
+          <div id="all-leaves-list" class="leave-list"></div>
+        </div>
+
+        <!-- HR OWN LEAVES TAB -->
+        <div id="panel-own" class="tab-panel hidden">
+          <div id="own-kpi-grid" class="kpi-grid"></div>
+          <div class="bento-card">
+            <div class="card-header">
+              <h3>My Personal Leave Requests (HR)</h3>
+              <button id="own-apply-btn" class="btn btn-primary btn-sm" type="button">+ Apply Leave</button>
+            </div>
+            <div id="own-leaves-list" class="leave-list"></div>
+          </div>
+        </div>
+
+        <!-- EMAIL OUTBOX TAB -->
+        <div id="panel-emails" class="tab-panel hidden">
+          <div class="bento-card">
+            <div class="card-header">
+              <div>
+                <h3>Automatic Email Outbox</h3>
+                <p class="card-meta">Every leave submission, approval, and rejection automatically composes and sends emails via your connected Mail server (Gmail / Outlook / SMTP / Ethereal).</p>
+              </div>
+              <button id="outbox-connect-mail-btn" class="btn btn-primary btn-sm" type="button">Configure Mail Connection</button>
+            </div>
+            <div id="mail-connection-banner" class="role-banner hidden"></div>
+            <div id="emails-list" class="email-list"></div>
+          </div>
+        </div>
+
+        <!-- TEAM MEMBERS & LEAVE BALANCES TAB (HR & MANAGER) -->
+        <div id="panel-directory" class="tab-panel hidden">
+          <div id="team-kpi-grid" class="kpi-grid"></div>
+          <div class="bento-card">
+            <div class="card-header">
+              <div>
+                <h3 id="team-panel-title">Team Members &amp; Leave Balances</h3>
+                <span class="card-meta" id="team-panel-subtitle">Each member's taken leaves, pending leaves, and remaining balance</span>
+              </div>
+              <button id="open-add-member-btn" class="btn btn-primary btn-sm" type="button">+ Add Member</button>
+            </div>
+            <div id="directory-table-wrap" class="table-wrap"></div>
+          </div>
+        </div>
+
+        <!-- TEAM LEAVE & HOLIDAY CALENDAR TAB -->
+        <div id="panel-calendar" class="tab-panel hidden">
+          <div class="bento-card">
+            <div class="card-header">
+              <div>
+                <h3 id="calendar-month-title">Team Leave Calendar</h3>
+                <span class="card-meta" id="calendar-subtitle">Spot team overlaps, weekends, and company holidays at a glance</span>
+              </div>
+              <div class="action-group">
+                <button type="button" class="btn btn-outline btn-sm" id="cal-prev-btn">← Prev</button>
+                <button type="button" class="btn btn-outline btn-sm" id="cal-today-btn">Today</button>
+                <button type="button" class="btn btn-outline btn-sm" id="cal-next-btn">Next →</button>
+              </div>
+            </div>
+            <div class="cal-legend">
+              <span><span class="legend-dot" style="background:#a3f522;display:inline-block"></span> Approved Leave</span>
+              <span><span class="legend-dot" style="background:#f59e0b;display:inline-block"></span> Pending Leave</span>
+              <span><span class="legend-dot" style="background:#38bdf8;display:inline-block"></span> Company Holiday</span>
+              <span><span class="legend-dot" style="background:#303730;display:inline-block"></span> Weekend</span>
+            </div>
+            <div id="calendar-grid" class="calendar-grid"></div>
+          </div>
+        </div>
+
+        <!-- PAYROLL, HOLIDAYS, AUDIT & BACKUPS TAB (HR & MANAGER) -->
+        <div id="panel-company" class="tab-panel hidden">
+          <div id="company-data-summary" class="kpi-grid"></div>
+
+          <div class="bento-row-2" style="grid-template-columns: 1fr 1.45fr; margin-bottom: 16px;">
+            <div class="bento-card">
+              <div class="card-header">
+                <div>
+                  <h3>Holidays &amp; Weekend Policy</h3>
+                  <span class="card-meta">Weekends &amp; holidays are excluded from leave day deductions</span>
+                </div>
+              </div>
+              <div class="policy-toggle-row">
+                <span>Exclude Sat &amp; Sun from leave count</span>
+                <button type="button" id="toggle-weekends-btn" class="btn btn-sm btn-primary">ON</button>
+              </div>
+              <form id="add-holiday-form" class="holiday-form">
+                <input id="holiday-date" type="date" required />
+                <input id="holiday-name" type="text" placeholder="Holiday name (e.g. Diwali)" required />
+                <button type="submit" class="btn btn-primary btn-sm">+ Add</button>
+              </form>
+              <div id="holidays-list" class="holidays-list"></div>
+            </div>
+
+            <div class="bento-card">
+              <div class="card-header">
+                <div>
+                  <h3>Payroll &amp; Leave Quota Summary</h3>
+                  <span class="card-meta">Paid days used vs. unpaid over-quota (LOP) days</span>
+                </div>
+                <div class="action-group">
+                  <a id="export-csv-btn" class="btn btn-outline btn-sm" href="/api/company/export?format=csv">Export Leaves CSV</a>
+                  <a id="export-json-btn" class="btn btn-primary btn-sm" href="/api/company/export?format=json">JSON Backup ↗</a>
+                </div>
+              </div>
+              <div id="payroll-table-wrap" class="table-wrap"></div>
+            </div>
+          </div>
+
+          <div class="bento-card">
+            <div class="card-header">
+              <div>
+                <h3>Company Audit Trail</h3>
+                <span class="card-meta">Complete history of sign-ups, approvals, cancellations, and policy changes</span>
+              </div>
+            </div>
+            <div id="audit-table-wrap" class="table-wrap"></div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </section>
+
+  <!-- APPLY LEAVE MODAL -->
+  <div id="apply-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="apply-modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h3 id="apply-modal-title">Apply for Leave (Leave Approval Request)</h3>
+          <p>Automatically composes and sends emails to HR, Manager, and your inbox.</p>
+        </div>
+        <button id="close-apply-modal" class="icon-btn" type="button" aria-label="Close">✕</button>
+      </div>
+
+      <form id="apply-leave-form" class="modal-body">
+        <div id="apply-error" class="alert alert-danger hidden"></div>
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="leave-reason-category">Specific Leave Reason</label>
+            <select id="leave-reason-category" name="reasonCategory" required>
+              <option value="">-- Select a specific reason --</option>
+              <option value="Sick Leave">Sick Leave</option>
+              <option value="Casual Leave">Casual Leave</option>
+              <option value="Annual / Vacation">Annual / Vacation</option>
+              <option value="Personal Emergency">Personal Emergency</option>
+              <option value="Medical / Wellness">Medical / Wellness</option>
+              <option value="Parental Leave">Parental Leave</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="leave-day-mode">Duration Type</label>
+            <select id="leave-day-mode" name="dayMode">
+              <option value="full">Full Day(s)</option>
+              <option value="first_half">First Half (0.5d)</option>
+              <option value="second_half">Second Half (0.5d)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="leave-start-date">Start Date</label>
+            <input id="leave-start-date" name="startDate" type="date" required />
+          </div>
+          <div class="form-group">
+            <label for="leave-end-date">End Date</label>
+            <input id="leave-end-date" name="endDate" type="date" required />
+          </div>
+        </div>
+
+        <div class="duration-pill" id="leave-duration-preview">Select dates to calculate total leave days</div>
+
+        <div class="form-group">
+          <label for="leave-reason-details">Reason Details / Handover Note</label>
+          <textarea id="leave-reason-details" name="reasonDetails" rows="3" placeholder="Provide brief context or coverage details..."></textarea>
+        </div>
+
+        <div class="mail-routing-preview" id="mail-routing-preview">
+          <strong>Auto-Email Recipients (from Sign Up):</strong>
+          <div id="routing-targets">Loading HR &amp; Manager recipients...</div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" id="cancel-apply-modal">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="submit-leave-btn">Submit &amp; Auto-Send Emails ↗</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- REVIEW DECISION MODAL -->
+  <div id="decision-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card small">
+      <div class="modal-header">
+        <div>
+          <h3 id="decision-modal-title">Review Leave Request</h3>
+          <p id="decision-modal-subtitle"></p>
+        </div>
+        <button id="close-decision-modal" class="icon-btn" type="button">✕</button>
+      </div>
+      <form id="decision-form" class="modal-body">
+        <div class="form-group">
+          <label for="decision-comment">Reviewer Comment (optional)</label>
+          <textarea id="decision-comment" rows="3" placeholder="Add approval note or rejection reason..."></textarea>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" id="cancel-decision-modal">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="confirm-decision-btn">Confirm</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- CONNECT MAIL (SMTP / GMAIL / ETHEREAL) MODAL -->
+  <div id="mail-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="mail-modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h3 id="mail-modal-title">Connect Mail Server (Real Email Delivery)</h3>
+          <p>Connect Gmail, Outlook, Custom SMTP, or a 1-click Ethereal Test Inbox so leave requests and approvals send real emails.</p>
+        </div>
+        <button id="close-mail-modal" class="icon-btn" type="button" aria-label="Close">✕</button>
+      </div>
+
+      <form id="mail-settings-form" class="modal-body">
+        <div id="mail-modal-alert" class="alert hidden"></div>
+
+        <div class="ethereal-box">
+          <div>
+            <strong>Zero-Config Real SMTP Test (Ethereal)</strong>
+            <div class="card-meta">Creates a temporary live SMTP server with clickable webmail links for every sent email.</div>
+          </div>
+          <button type="button" id="setup-ethereal-btn" class="btn btn-primary btn-sm">1-Click Connect Ethereal</button>
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="mail-provider">Mail Provider</label>
+            <select id="mail-provider" name="provider">
+              <option value="gmail">Gmail (App Password)</option>
+              <option value="outlook">Outlook / Office 365</option>
+              <option value="custom">Custom SMTP</option>
+              <option value="ethereal">Ethereal Test Mail</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="mail-port">SMTP Port</label>
+            <input id="mail-port" name="port" type="number" value="587" required />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="mail-host">SMTP Host</label>
+          <input id="mail-host" name="host" type="text" placeholder="smtp.gmail.com" required />
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="mail-user">SMTP Email / Username</label>
+            <input id="mail-user" name="user" type="text" placeholder="yourname@gmail.com" required />
+          </div>
+          <div class="form-group">
+            <label for="mail-pass">App Password / SMTP Password</label>
+            <input id="mail-pass" name="pass" type="password" placeholder="Leave blank to keep saved password" />
+          </div>
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="mail-from-email">Sender Email (From)</label>
+            <input id="mail-from-email" name="fromEmail" type="email" placeholder="yourname@gmail.com" />
+          </div>
+          <div class="form-group">
+            <label for="mail-test-to">Send Test Mail To</label>
+            <input id="mail-test-to" name="testTo" type="email" placeholder="recipient@company.com" />
+          </div>
+        </div>
+
+        <div class="mail-hint-note">
+          For Gmail, enable 2-Step Verification and generate a 16-character <strong>App Password</strong> in Google Account Security.
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" id="cancel-mail-modal">Cancel</button>
+          <button type="button" class="btn btn-outline" id="save-only-mail-btn">Save Settings</button>
+          <button type="submit" class="btn btn-primary" id="save-test-mail-btn">Save &amp; Send Test Mail ↗</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ADD TEAM MEMBER MODAL (HR & MANAGER) -->
+  <div id="add-member-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="add-member-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h3 id="add-member-title">Add Team Member</h3>
+          <p id="add-member-subtitle">Add a person to your group and initialize their annual leave quota.</p>
+        </div>
+        <button id="close-add-member-modal" class="icon-btn" type="button" aria-label="Close">✕</button>
+      </div>
+      <form id="add-member-form" class="modal-body">
+        <div id="add-member-error" class="alert alert-danger hidden"></div>
+
+        <div class="form-row-2" id="member-role-dept-row">
+          <div class="form-group" id="member-role-group">
+            <label for="member-role">Member Role</label>
+            <select id="member-role" name="role">
+              <option value="employee">Employee</option>
+              <option value="hr">HR</option>
+            </select>
+          </div>
+          <div class="form-group" id="member-dept-group">
+            <label for="member-department">Department</label>
+            <select id="member-department" name="department">
+              <option value="Engineering">Engineering</option>
+              <option value="Operations">Operations</option>
+              <option value="Design">Design</option>
+              <option value="Product">Product</option>
+              <option value="Marketing">Marketing</option>
+              <option value="Sales">Sales</option>
+              <option value="Finance">Finance</option>
+              <option value="Human Resources">Human Resources</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="member-name">Full Name</label>
+            <input id="member-name" name="name" type="text" placeholder="e.g. Meera Patel" required />
+          </div>
+          <div class="form-group">
+            <label for="member-quota">Total Leave Quota (Days)</label>
+            <input id="member-quota" name="annualLeaveQuota" type="number" min="1" max="365" value="24" required />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="member-email">Work Email</label>
+          <input id="member-email" name="email" type="email" placeholder="meera@company.com" required />
+        </div>
+
+        <div class="form-group">
+          <label for="member-password">Initial Password</label>
+          <input id="member-password" name="password" type="password" minlength="6" value="Password@123" required />
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" id="cancel-add-member-modal">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="submit-add-member-btn">Add Member to Group ↗</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- NOTIFICATIONS DRAWER -->
+  <aside id="notif-drawer" class="drawer hidden" aria-label="Notifications">
+    <div class="drawer-header">
+      <h3>Website Notifications</h3>
+      <div class="drawer-actions">
+        <button id="mark-all-read-btn" class="btn btn-ghost btn-sm" type="button">Mark all read</button>
+        <button id="close-notif-drawer" class="icon-btn" type="button">✕</button>
+      </div>
+    </div>
+    <div id="notifications-list" class="notifications-list"></div>
+  </aside>
+
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>
