@@ -4,6 +4,8 @@ LeavePulse is a full-stack leave management app for organizations. Employees can
 request and track leave, HR teams can review requests for their department, and
 managers can monitor and approve requests across the organization.
 
+**Live app:** [leave-management-oxvv.onrender.com](https://leave-management-oxvv.onrender.com/)
+
 ## Features
 
 - Employee, HR, and manager dashboards with role-based visibility.
